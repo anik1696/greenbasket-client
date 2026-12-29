@@ -195,10 +195,10 @@ function AddProductInner() {
             <span className="text-xs text-[var(--text-muted)]">or paste an image URL</span>
           </div>
           <input
-            type="url"
+            type="text"
             value={form.imageUrl}
             onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-            placeholder="https://images.unsplash.com/..."
+            placeholder="https://images.unsplash.com/... or upload a file above"
             className="input-field"
           />
           {form.imageUrl && (

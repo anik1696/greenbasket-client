@@ -117,10 +117,10 @@ export function ProfileManager() {
         <div>
           <label className="mb-1.5 block text-sm font-medium">Photo URL</label>
           <input
-            type="url"
+            type="text"
             value={image}
             onChange={(e) => setImage(e.target.value)}
-            placeholder="https://example.com/avatar.jpg"
+            placeholder="https://example.com/avatar.jpg or upload a photo above"
             className="input-field"
           />
         </div>

@@ -288,7 +288,7 @@ function MyStoreInner() {
               <div>
                 <label className="mb-1 block text-sm font-medium">Image URL</label>
                 <input
-                  type="url"
+                  type="text"
                   value={form.imageUrl}
                   onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
                   className="input-field"
