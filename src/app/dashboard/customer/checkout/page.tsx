@@ -18,7 +18,7 @@ export default function CheckoutPage() {
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [address, setAddress] = useState(user?.address || '');
-  const [paymentMethod, setPaymentMethod] = useState<'cod' | 'stripe'>('cod');
+  const [paymentMethod, setPaymentMethod] = useState<'cod' | 'sslcommerz'>('cod');
   const [submitting, setSubmitting] = useState(false);
 
   if (cart.items.length === 0) {
@@ -59,7 +59,7 @@ export default function CheckoutPage() {
         toast.success(data.message);
         router.push(`/payment/success?method=cod&group=${data.checkoutGroupId}`);
       } else {
-        const { data } = await api.post<{ url: string }>('/api/payments/create-session', {
+        const { data } = await api.post<{ url: string }>('/api/payments/sslc/init', {
           name: name.trim(),
           phone: phone.trim(),
           address: address.trim(),
@@ -67,7 +67,7 @@ export default function CheckoutPage() {
         if (data.url) {
           window.location.href = data.url;
         } else {
-          throw new Error('Could not initialize online payment session.');
+          throw new Error('Could not start SSLCommerz payment session.');
         }
       }
     } catch (err) {
@@ -154,18 +154,18 @@ export default function CheckoutPage() {
 
               <button
                 type="button"
-                onClick={() => setPaymentMethod('stripe')}
+                onClick={() => setPaymentMethod('sslcommerz')}
                 className={`flex items-start gap-3 rounded-xl border p-4 text-left transition cursor-pointer ${
-                  paymentMethod === 'stripe'
+                  paymentMethod === 'sslcommerz'
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
                     : 'border-[var(--border)] hover:border-[var(--accent)]'
                 }`}
               >
                 <CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-[var(--brand)]" />
                 <div>
-                  <p className="text-sm font-bold text-[var(--text)]">Online Card (Stripe)</p>
+                  <p className="text-sm font-bold text-[var(--text)]">SSLCommerz</p>
                   <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                    Secure hosted checkout session
+                    bKash, Nagad, Rocket & local cards
                   </p>
                 </div>
               </button>
@@ -226,7 +226,7 @@ export default function CheckoutPage() {
             ) : paymentMethod === 'cod' ? (
               `Place Order • ${formatBDT(cart.totalAmount)}`
             ) : (
-              `Pay Online • ${formatBDT(cart.totalAmount)}`
+              `Pay with SSLCommerz • ${formatBDT(cart.totalAmount)}`
             )}
           </button>
 

@@ -12,11 +12,12 @@ import type { OrderRecord } from '@/types';
 function SuccessContent() {
   const params = useSearchParams();
   const sessionId = params.get('session_id');
-  const codGroup = params.get('group');
+  const group = params.get('group');
   const method = params.get('method');
+  const tranId = params.get('tran_id');
   const { refreshCart } = useCart();
 
-  const [loading, setLoading] = useState(Boolean(sessionId));
+  const [loading, setLoading] = useState(method !== 'cod');
   const [verified, setVerified] = useState(method === 'cod');
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -24,15 +25,40 @@ function SuccessContent() {
   useEffect(() => {
     if (method === 'cod') {
       refreshCart();
+      setLoading(false);
       return;
     }
+
+    let active = true;
+
+    if (method === 'sslcommerz' && group) {
+      api
+        .get<{ verified: boolean; orders?: OrderRecord[] }>(
+          `/api/payments/sslc/status/${encodeURIComponent(group)}`
+        )
+        .then(({ data }) => {
+          if (!active) return;
+          setVerified(Boolean(data.verified));
+          setOrders(data.orders || []);
+          if (data.verified) refreshCart();
+        })
+        .catch((err) => {
+          if (active) setError(extractErrorMessage(err, 'Could not verify SSLCommerz payment.'));
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+      return () => {
+        active = false;
+      };
+    }
+
     if (!sessionId) {
       setError('Missing payment session reference.');
       setLoading(false);
       return;
     }
 
-    let active = true;
     api
       .get<{ verified: boolean; orders?: OrderRecord[] }>(`/api/payments/verify/${sessionId}`)
       .then(({ data }) => {
@@ -51,7 +77,7 @@ function SuccessContent() {
     return () => {
       active = false;
     };
-  }, [sessionId, method, refreshCart]);
+  }, [sessionId, group, method, refreshCart]);
 
   if (loading) {
     return (
@@ -75,9 +101,14 @@ function SuccessContent() {
             </h1>
             <p className="mt-2 text-sm text-[var(--text-muted)]">
               {method === 'cod'
-                ? `Your order (${codGroup || 'COD'}) has been received. Pay in cash upon delivery.`
-                : 'Your payment has been verified and your store manager is preparing your groceries.'}
+                ? `Your order (${group || 'COD'}) has been received. Pay in cash upon delivery.`
+                : `Your ${method === 'sslcommerz' ? 'SSLCommerz' : 'online'} payment has been verified and your store manager is preparing your groceries.`}
             </p>
+            {tranId && (
+              <p className="mt-2 font-mono text-xs text-[var(--text-muted)]">
+                Transaction ID: <span className="font-semibold text-[var(--text)]">{tranId}</span>
+              </p>
+            )}
 
             {orders.length > 0 && (
               <div className="mt-6 space-y-2 rounded-xl bg-[var(--surface-muted)] p-4 text-left text-sm">
