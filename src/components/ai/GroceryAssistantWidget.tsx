@@ -23,6 +23,53 @@ const STARTER_PROMPTS = [
   'Explain grocery units like kg vs g vs dozen',
 ];
 
+function renderInlineMarkdown(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={idx} className="font-semibold">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return (
+        <em key={idx} className="italic">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
+function FormattedReply({ text }: { text: string }) {
+  const lines = text.split('\n');
+  return (
+    <div className="space-y-1">
+      {lines.map((raw, idx) => {
+        const line = raw.trim();
+        if (!line) return <div key={idx} className="h-1" />;
+        if (line === '---') {
+          return <hr key={idx} className="my-2 border-[var(--border)]" />;
+        }
+        if (/^[\*\-]\s+/.test(line)) {
+          const itemText = line.replace(/^[\*\-]\s+/, '');
+          const isSub = /^\s{2,}[\*\-]/.test(raw);
+          return (
+            <div key={idx} className={`flex items-start gap-2 ${isSub ? 'pl-4 text-xs' : ''}`}>
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand)]" />
+              <span>{renderInlineMarkdown(itemText)}</span>
+            </div>
+          );
+        }
+        return <p key={idx}>{renderInlineMarkdown(line)}</p>;
+      })}
+    </div>
+  );
+}
+
 export function GroceryAssistantWidget() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
@@ -133,15 +180,19 @@ export function GroceryAssistantWidget() {
                   className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
                 >
                   <div
-                    className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                    className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                       msg.role === 'user'
-                        ? 'bg-[var(--brand)] text-white dark:text-[#052e16]'
+                        ? 'bg-[var(--brand)] text-white dark:text-[#052e16] whitespace-pre-wrap'
                         : msg.isError
                         ? 'border border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300'
                         : 'bg-[var(--surface-muted)] text-[var(--text)]'
                     }`}
                   >
-                    {msg.text}
+                    {msg.role === 'assistant' && !msg.isError ? (
+                      <FormattedReply text={msg.text} />
+                    ) : (
+                      msg.text
+                    )}
                   </div>
 
                   {msg.suggestedProducts && msg.suggestedProducts.length > 0 && (
