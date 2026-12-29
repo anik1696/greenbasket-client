@@ -199,8 +199,8 @@ export default function CheckoutPage() {
             </div>
             {cart.discount > 0 && (
               <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                <span>Discount</span>
-                <span className="font-semibold tabular-nums">-{formatBDT(cart.discount)}</span>
+                <span>Discount (applied)</span>
+                <span className="font-semibold tabular-nums">Saved {formatBDT(cart.discount)}</span>
               </div>
             )}
             <div className="flex justify-between">

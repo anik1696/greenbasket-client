@@ -118,8 +118,8 @@ export default function MyCartPage() {
               </div>
               {cart.discount > 0 && (
                 <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                  <span>Product Discounts</span>
-                  <span className="font-semibold tabular-nums">-{formatBDT(cart.discount)}</span>
+                  <span>Product Discounts (applied)</span>
+                  <span className="font-semibold tabular-nums">Saved {formatBDT(cart.discount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
