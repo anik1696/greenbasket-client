@@ -1,27 +1,49 @@
 import { betterAuth } from 'better-auth';
-import { MongoClient } from 'mongodb';
+import { MongoClient, ObjectId } from 'mongodb';
 import { mongodbAdapter } from 'better-auth/adapters/mongodb';
 
 const mongoUri = process.env.MONGODB_URI || '';
 const dbName = process.env.DB_NAME || 'greenbasket';
 
-let cachedClient: MongoClient | null = null;
+const globalForMongo = globalThis as typeof globalThis & {
+  __gbMongoClient?: MongoClient;
+};
 
 function getMongoDb() {
   if (!mongoUri) return null;
-  if (!cachedClient) {
-    cachedClient = new MongoClient(mongoUri);
+  if (!globalForMongo.__gbMongoClient) {
+    globalForMongo.__gbMongoClient = new MongoClient(mongoUri, {
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 10000,
+    });
+    globalForMongo.__gbMongoClient.connect().catch(() => {});
   }
-  return cachedClient.db(dbName);
+  return globalForMongo.__gbMongoClient.db(dbName);
 }
 
 const db = getMongoDb();
+
+const trustedOrigins = Array.from(
+  new Set(
+    [
+      process.env.BETTER_AUTH_URL,
+      process.env.NEXT_PUBLIC_BETTER_AUTH_URL,
+      process.env.NEXT_PUBLIC_API_URL,
+      'http://localhost:3000',
+      'http://127.0.0.1:3000',
+      'http://localhost:5000',
+    ]
+      .filter((v): v is string => Boolean(v))
+      .map((v) => v.replace(/\/+$/, ''))
+  )
+);
 
 export const auth = db
   ? betterAuth({
       database: mongodbAdapter(db),
       secret: process.env.BETTER_AUTH_SECRET || 'greenbasket-better-auth-dev-secret-change-me',
-      baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3000',
+      baseURL: (process.env.BETTER_AUTH_URL || 'http://localhost:3000').replace(/\/+$/, ''),
+      trustedOrigins,
       emailAndPassword: {
         enabled: true,
         minPasswordLength: 6,
@@ -35,12 +57,18 @@ export const auth = db
               },
             }
           : {},
+      session: {
+        cookieCache: {
+          enabled: false,
+        },
+      },
       user: {
         additionalFields: {
           role: {
             type: 'string',
             required: false,
             defaultValue: 'customer',
+            input: true,
           },
           storeId: {
             type: 'string',
@@ -50,6 +78,30 @@ export const auth = db
             type: 'boolean',
             required: false,
             defaultValue: true,
+          },
+        },
+      },
+      databaseHooks: {
+        session: {
+          create: {
+            before: async (session) => {
+              try {
+                const rawId = String(session.userId || '');
+                const filter =
+                  ObjectId.isValid(rawId) && rawId.length === 24
+                    ? { $or: [{ _id: new ObjectId(rawId) }, { id: rawId }] }
+                    : { $or: [{ id: rawId }, { email: rawId }] };
+                const userDoc = await db.collection('user').findOne(filter, {
+                  projection: { isActive: 1 },
+                });
+                if (userDoc && userDoc.isActive === false) {
+                  return false;
+                }
+              } catch {
+                // Allow session creation if check encounters unexpected ID type
+              }
+              return { data: session };
+            },
           },
         },
       },

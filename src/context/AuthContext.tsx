@@ -51,7 +51,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Check Better Auth session (e.g., right after Google OAuth redirect)
       const sessionRes = await Promise.race([
         authClient.getSession().catch(() => null),
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000)),
       ]);
       const sessionUser = sessionRes?.data?.user as
         | { email?: string; name?: string; image?: string; role?: UserRole }
@@ -126,13 +126,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     redirectTo = '/'
   ) => {
     try {
-      if (typeof window !== 'undefined' && intendedRole) {
-        window.sessionStorage.setItem(PENDING_ROLE_KEY, intendedRole);
+      if (typeof window !== 'undefined') {
+        if (intendedRole) {
+          window.sessionStorage.setItem(PENDING_ROLE_KEY, intendedRole);
+        } else {
+          window.sessionStorage.removeItem(PENDING_ROLE_KEY);
+        }
       }
-      await authClient.signIn.social({
+      const callbackURL =
+        typeof window !== 'undefined' && redirectTo.startsWith('/')
+          ? `${window.location.origin}${redirectTo}`
+          : redirectTo;
+      const result = await authClient.signIn.social({
         provider: 'google',
-        callbackURL: redirectTo,
+        callbackURL,
       });
+      if (result?.error) {
+        toast.error(
+          result.error.message ||
+            'Google sign-in failed. Please check your Google OAuth settings.'
+        );
+      }
     } catch (err) {
       toast.error(
         extractErrorMessage(
