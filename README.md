@@ -40,6 +40,7 @@ npm run dev
 ```
 
 ## Live Site & Repo Links
-- Live Site URL: *(will be updated after Vercel deployment)*
+- Live Site URL: https://greenbasket-client-theta.vercel.app
+- Live Server API: https://greenbasket-server-ykji.onrender.com
 - Client Repository: https://github.com/anik1696/greenbasket-client
 - Server Repository: https://github.com/anik1696/greenbasket-server

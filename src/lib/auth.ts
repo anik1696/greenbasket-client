@@ -29,6 +29,13 @@ const trustedOrigins = Array.from(
       process.env.BETTER_AUTH_URL,
       process.env.NEXT_PUBLIC_BETTER_AUTH_URL,
       process.env.NEXT_PUBLIC_API_URL,
+      process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
+      process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : '',
+      'https://greenbasket-client-theta.vercel.app',
+      'https://greenbasket-server-ykji.onrender.com',
+      'https://*.vercel.app',
       'http://localhost:3000',
       'http://127.0.0.1:3000',
       'http://localhost:5000',
@@ -38,11 +45,21 @@ const trustedOrigins = Array.from(
   )
 );
 
+const resolvedBaseURL = (
+  (process.env.BETTER_AUTH_URL && !process.env.BETTER_AUTH_URL.includes('localhost')
+    ? process.env.BETTER_AUTH_URL
+    : process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : process.env.BETTER_AUTH_URL) || 'http://localhost:3000'
+).replace(/\/+$/, '');
+
 export const auth = db
   ? betterAuth({
       database: mongodbAdapter(db),
       secret: process.env.BETTER_AUTH_SECRET || 'greenbasket-better-auth-dev-secret-change-me',
-      baseURL: (process.env.BETTER_AUTH_URL || 'http://localhost:3000').replace(/\/+$/, ''),
+      baseURL: resolvedBaseURL,
       trustedOrigins,
       emailAndPassword: {
         enabled: true,
