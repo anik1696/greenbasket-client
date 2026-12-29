@@ -10,7 +10,7 @@ Makes everyday grocery shopping fast and organized for customers in Bangladesh w
 - Advanced Shop search, multi-facet filters (category, store, price range, availability, discounts), sorting, and server-side pagination
 - Login-gated Product Details page with automatic post-login redirect back to the selected product
 - Full-width responsive dashboards for **Admin**, **Store Manager**, and **Customer** backed by MongoDB aggregations & Recharts graphs
-- Backend-synced shopping cart with dynamic navbar count and **Cash on Delivery / SSLCommerz** (`/payment/success`, `/payment/fail`, `/payment/cancel`)
+- Backend-synced shopping cart with dynamic navbar count and **Cash on Delivery / Stripe Checkout** (`/payment/success`, `/payment/fail`, `/payment/cancel`)
 - Built-in **Gemini AI Grocery Assistant** chat widget with formatted responses and clickable catalog product cards
 - Dark/light theme toggle, skeleton loaders, custom 404 & error pages
 
