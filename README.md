@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GreenBasket Client
 
-## Getting Started
+Frontend web application for **GreenBasket — Smart Grocery Marketplace & Delivery System**, built with Next.js 15 (App Router), TypeScript, Tailwind CSS, Framer Motion, and Recharts.
 
-First, run the development server:
+## Key Features
+- 3-slide animated hero section, dynamic Featured Products, Special Offers, Shop by Category, How It Works, and Partner Stores
+- Advanced Shop search, multi-facet filters (category, store, price range, availability, discounts), sorting, and server-side pagination
+- Login-gated Product Details page with automatic post-login redirect back to the selected product
+- Full-width responsive dashboards for **Admin**, **Store Manager**, and **Customer** backed by MongoDB aggregations & Recharts graphs
+- Backend-synced shopping cart with dynamic navbar count and Cash on Delivery / Stripe Checkout (`/payment/success`, `/payment/fail`, `/payment/cancel`)
+- Built-in **Gemini AI Grocery Assistant** chat widget grounded in the live store catalog
+- Dark/light theme toggle, skeleton loaders, custom 404 & error pages
 
+## Tech Stack & Packages
+- `next`, `react`, `react-dom`, `typescript`
+- `tailwindcss`, `clsx`, `tailwind-merge`
+- `framer-motion` (animations)
+- `recharts` (dashboard visualizations)
+- `lucide-react`, `react-icons` (including the new X logo)
+- `axios`, `react-hot-toast`
+- `better-auth`, `mongodb`
+
+## Environment Variables
+Copy `.env.example` to `.env.local` and configure:
+- `NEXT_PUBLIC_API_URL`
+- `NEXT_PUBLIC_BETTER_AUTH_URL`
+- `BETTER_AUTH_SECRET`
+- `BETTER_AUTH_URL`
+- `MONGODB_URI`
+- `DB_NAME`
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+
+## Local Setup
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Live Site & Repo Links
+- Live Site URL: *(update after Vercel deployment)*
+- Client Repository: *(update with GitHub link)*
+- Server Repository: *(update with GitHub link)*
