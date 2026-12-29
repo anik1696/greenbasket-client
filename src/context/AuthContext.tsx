@@ -49,7 +49,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       // Check Better Auth session (e.g., right after Google OAuth redirect)
-      const sessionRes = await authClient.getSession().catch(() => null);
+      const sessionRes = await Promise.race([
+        authClient.getSession().catch(() => null),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+      ]);
       const sessionUser = sessionRes?.data?.user as
         | { email?: string; name?: string; image?: string; role?: UserRole }
         | undefined;
