@@ -40,6 +40,6 @@ npm run dev
 ```
 
 ## Live Site & Repo Links
-- Live Site URL: *(update after Vercel deployment)*
-- Client Repository: *(update with GitHub link)*
-- Server Repository: *(update with GitHub link)*
+- Live Site URL: *(will be updated after Vercel deployment)*
+- Client Repository: https://github.com/anik1696/greenbasket-client
+- Server Repository: https://github.com/anik1696/greenbasket-server
