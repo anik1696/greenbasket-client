@@ -1,6 +1,6 @@
 import { toNextJsHandler } from 'better-auth/next-js';
 import { NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
+import { auth, ensureAuthDbConnected } from '@/lib/auth';
 
 const unavailable = async (req: Request) => {
   const url = new URL(req.url);
@@ -16,5 +16,24 @@ const unavailable = async (req: Request) => {
   );
 };
 
-export const GET = auth ? toNextJsHandler(auth).GET : unavailable;
-export const POST = auth ? toNextJsHandler(auth).POST : unavailable;
+const handlers = auth ? toNextJsHandler(auth) : null;
+
+export async function GET(req: Request) {
+  if (!handlers) return unavailable(req);
+  try {
+    await ensureAuthDbConnected();
+  } catch (err) {
+    console.error('[auth GET] DB connection warning:', (err as Error)?.message);
+  }
+  return handlers.GET(req);
+}
+
+export async function POST(req: Request) {
+  if (!handlers) return unavailable(req);
+  try {
+    await ensureAuthDbConnected();
+  } catch (err) {
+    console.error('[auth POST] DB connection warning:', (err as Error)?.message);
+  }
+  return handlers.POST(req);
+}

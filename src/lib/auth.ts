@@ -7,21 +7,34 @@ const dbName = process.env.DB_NAME || 'greenbasket';
 
 const globalForMongo = globalThis as typeof globalThis & {
   __gbMongoClient?: MongoClient;
+  __gbMongoConnectPromise?: Promise<MongoClient> | null;
 };
 
-function getMongoDb() {
+function getMongoClient() {
   if (!mongoUri) return null;
   if (!globalForMongo.__gbMongoClient) {
     globalForMongo.__gbMongoClient = new MongoClient(mongoUri, {
       maxPoolSize: 10,
       serverSelectionTimeoutMS: 10000,
     });
-    globalForMongo.__gbMongoClient.connect().catch(() => {});
   }
-  return globalForMongo.__gbMongoClient.db(dbName);
+  return globalForMongo.__gbMongoClient;
 }
 
-const db = getMongoDb();
+export async function ensureAuthDbConnected() {
+  const client = getMongoClient();
+  if (!client) return null;
+  if (!globalForMongo.__gbMongoConnectPromise) {
+    globalForMongo.__gbMongoConnectPromise = client.connect().catch((err) => {
+      globalForMongo.__gbMongoConnectPromise = null;
+      throw err;
+    });
+  }
+  return globalForMongo.__gbMongoConnectPromise;
+}
+
+const initialClient = getMongoClient();
+const db = initialClient ? initialClient.db(dbName) : null;
 
 const trustedOrigins = Array.from(
   new Set(
@@ -57,10 +70,13 @@ const resolvedBaseURL = (
 
 export const auth = db
   ? betterAuth({
-      database: mongodbAdapter(db),
+      database: mongodbAdapter(db, { transaction: false }),
       secret: process.env.BETTER_AUTH_SECRET || 'greenbasket-better-auth-dev-secret-change-me',
       baseURL: resolvedBaseURL,
       trustedOrigins,
+      account: {
+        storeStateStrategy: 'cookie',
+      },
       emailAndPassword: {
         enabled: true,
         minPasswordLength: 6,
@@ -103,6 +119,7 @@ export const auth = db
           create: {
             before: async (session) => {
               try {
+                await ensureAuthDbConnected();
                 const rawId = String(session.userId || '');
                 const filter =
                   ObjectId.isValid(rawId) && rawId.length === 24
